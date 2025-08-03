@@ -1,0 +1,452 @@
+﻿@model List<DepoStok.Models.Material>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Malzeme Listesi";
+}
+
+<!-- Ana Başlık Bölümü -->
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">
+                    <i class="fas fa-boxes text-primary"></i>
+                    Malzeme Listesi
+                </h1>
+                <p class="text-muted mb-0">Depo malzemelerini yönetin ve stok işlemlerini gerçekleştirin</p>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+                    <li class="breadcrumb-item active">Malzeme Listesi</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aksiyon Butonları ve İstatistik -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <a href="/Malzeme/Yeni" class="btn btn-primary btn-lg shadow-sm">
+            <i class="fas fa-plus-circle"></i> Yeni Malzeme Ekle
+        </a>
+    </div>
+    <div class="col-md-6">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-box bg-info">
+                    <span class="info-box-icon"><i class="fas fa-layer-group"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text"> Toplam Malzeme Sayısı</span>
+                        <span class="info-box-number">@Model.Count()</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-box bg-success">
+                    <span class="info-box-icon"><i class="fas fa-boxes"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Toplam Stok</span>
+                        <span class="info-box-number">@Model.Sum(m => m.TotalQuantity)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-gradient-primary">
+        <h3 class="card-title text-white">
+            <i class="fas fa-list"></i>
+            Malzeme Listesi
+        </h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-tool text-white" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover table-striped">
+            <thead class="bg-light">
+                <tr>
+                    <th class="text-center">
+                        <i class="fas fa-tag"></i> Malzeme Adı
+                    </th>
+                    <th class="text-center">
+                        <i class="fas fa-boxes"></i> Toplam Adet
+                    </th>
+                    <th class="text-center">
+                        <i class="fas fa-tools text-danger"></i> Bozuk Adet
+                    </th>
+                    <th class="text-center">
+                        <i class="fas fa-check-circle text-success"></i> Çalışır Adet
+                    </th>
+                    <th class="text-center">
+                        <i class="fas fa-arrow-right text-info"></i> Çıkış Yapılan
+                    </th>
+                    <th class="text-center" style="min-width: 280px;">
+                        <i class="fas fa-cogs"></i> İşlemler
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var workingQuantity = item.TotalQuantity - item.FaultyQuantity;
+                    var dispatchedQuantity = item.MaterialLogs?.Where(l => l.ActionType == "Dispatched").Sum(l => (int?)l.Adet) ?? 0;
+                    <tr id="material-row-@item.Id" class="material-row">
+                        <td class="text-center font-weight-bold">
+                            <span class="badge badge-secondary badge-lg">@item.Name</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-primary badge-lg total-quantity">@item.TotalQuantity</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-danger badge-lg faulty-quantity">@item.FaultyQuantity</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-success badge-lg working-quantity">@workingQuantity</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-info badge-lg dispatched-quantity">@dispatchedQuantity</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-warning btn-sm action-btn"
+                                        data-id="@item.Id" data-name="@item.Name" data-max="@workingQuantity"
+                                        data-action="Bozuldu" data-title="Bozuk Olarak İşaretle"
+                                        data-btn-class="btn-warning" data-label="Bozuk İşaretlenecek Adet:"
+                                @(workingQuantity <= 0 ? "disabled" : "")
+                                        data-toggle="tooltip" title="Malzemeyi bozuk olarak işaretle">
+                                    <i class="fas fa-tools"></i> Bozuldu
+                                </button>
+
+                                <button type="button" class="btn btn-success btn-sm action-btn"
+                                        data-id="@item.Id" data-name="@item.Name" data-max="9999"
+                                        data-action="YeniGeldi" data-title="Yeni Malzeme Girişi"
+                                        data-btn-class="btn-success" data-label="Giriş Yapılacak Adet:"
+                                        data-toggle="tooltip" title="Yeni malzeme girişi yap">
+                                    <i class="fas fa-plus-circle"></i> Yeni Geldi
+                                </button>
+
+                                <button type="button" class="btn btn-danger btn-sm action-btn"
+                                        data-id="@item.Id" data-name="@item.Name" data-max="@workingQuantity"
+                                        data-action="CikisYap" data-title="Malzeme Çıkışı"
+                                        data-btn-class="btn-danger" data-label="Çıkış Yapılacak Adet:"
+                                @(workingQuantity <= 0 ? "disabled" : "")
+                                        data-toggle="tooltip" title="Malzeme çıkışı yap">
+                                    <i class="fas fa-minus-circle"></i>Malzeme Çıkışı
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center p-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">Henüz malzeme bulunmuyor</h4>
+                <p class="text-muted">İlk malzemenizi eklemek için yukarıdaki "Yeni Malzeme Ekle" butonunu kullanın.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="actionModal" tabindex="-1" role="dialog" aria-labelledby="actionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title" id="actionModalLabel">
+                    <i class="fas fa-cog"></i> İşlem
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="modalForm" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-box-open fa-2x text-muted"></i>
+                    </div>
+                    <p class="text-center">
+                        <strong id="modalMaterialName" class="text-primary"></strong> adlı malzeme için işlem yapılıyor.
+                    </p>
+                    <input type="hidden" name="materialId" id="modalMaterialId" />
+
+                    <div class="form-group">
+                        <label for="quantity" id="modalQuantityLabel" class="font-weight-bold">Adet:</label>
+                        <input type="number" name="quantity" id="modalQuantity"
+                               class="form-control form-control-lg text-center"
+                               value="1" min="1" required />
+                        <small id="modalStockInfo" class="form-text text-muted"></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" id="cancelBtn">
+                        <i class="fas fa-times"></i> İptal
+                    </button>
+                    <button type="submit" class="btn" id="modalConfirmBtn">
+                        <i class="fas fa-check"></i> Onayla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Tooltip'leri etkinleştir
+            $('[data-toggle="tooltip"]').tooltip();
+
+            var form = $('#modalForm');
+            var modal = $('#actionModal');
+            var currentMaterialId = 0;
+
+            // Modal açma
+            $('.action-btn').on('click', function () {
+                var button = $(this);
+                currentMaterialId = button.data('id');
+                var materialName = button.data('name');
+                var maxQuantity = button.data('max');
+                var action = button.data('action');
+                var title = button.data('title');
+                var btnClass = button.data('btn-class');
+                var label = button.data('label');
+
+                var formAction = '/Malzeme/' + action;
+                $('#modalForm').attr('action', formAction);
+
+                $('#actionModalLabel').html('<i class="fas fa-cog"></i> ' + title);
+                $('#modalMaterialName').text('"' + materialName + '"');
+                $('#modalMaterialId').val(currentMaterialId);
+                $('#modalQuantityLabel').text(label);
+                $('#modalQuantity').val(1);
+                $('#modalQuantity').attr('max', maxQuantity);
+
+                if (action === 'YeniGeldi') {
+                    $('#modalStockInfo').text('Stoğa eklenecek adedi giriniz.');
+                } else {
+                    $('#modalStockInfo').text('Stokta ' + maxQuantity + ' adet çalışır durumda malzeme var.');
+                }
+
+                var confirmBtn = $('#modalConfirmBtn');
+                confirmBtn.removeClass().addClass('btn ' + btnClass);
+                confirmBtn.html('<i class="fas fa-check"></i> ' + title);
+
+                modal.modal('show');
+            });
+
+            // Modal kapatma fonksiyonları
+            function closeModal() {
+                modal.modal('hide');
+                $('#modalQuantity').val(1);
+                currentMaterialId = 0;
+            }
+
+            $('#cancelBtn').on('click', function(e) {
+                e.preventDefault();
+                closeModal();
+            });
+
+            $('.close').on('click', function(e) {
+                e.preventDefault();
+                closeModal();
+            });
+
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && modal.hasClass('show')) {
+                    closeModal();
+                }
+            });
+
+            modal.on('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Form submit - HEMEN GÜNCELLENMEYİ SAĞLAYAN DEĞİŞİKLİKLER
+            $('#modalForm').on('submit', function (e) {
+                e.preventDefault();
+
+                var url = form.attr('action');
+                var data = form.serialize();
+                var quantity = parseInt($('#modalQuantity').val());
+                var maxQuantity = parseInt($('#modalQuantity').attr('max'));
+
+                // Validasyon
+                if (quantity <= 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata!',
+                        text: 'Lütfen geçerli bir adet girin.',
+                        confirmButtonText: 'Tamam'
+                    });
+                    return;
+                }
+
+                if (quantity > maxQuantity && maxQuantity !== 9999) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata!',
+                        text: 'Girilen adet stoktan fazla olamaz. (Maksimum: ' + maxQuantity + ')',
+                        confirmButtonText: 'Tamam'
+                    });
+                    return;
+                }
+
+                // Loading göster
+                var confirmBtn = $('#modalConfirmBtn');
+                var originalBtnText = confirmBtn.html();
+                confirmBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> İşleniyor...');
+
+                // HEMEN GÜNCELLENMEYİ SAĞLAYAN BÖLÜM - İŞLEM ÖNCESİ
+                var row = $('#material-row-' + currentMaterialId);
+                var currentAction = url.split('/').pop(); // Action ismini al
+
+                // Geçici olarak değerleri hesapla ve göster
+                var currentTotal = parseInt(row.find('.total-quantity').text());
+                var currentFaulty = parseInt(row.find('.faulty-quantity').text());
+                var currentWorking = currentTotal - currentFaulty;
+
+                var newTotal = currentTotal;
+                var newFaulty = currentFaulty;
+                var newWorking = currentWorking;
+
+                if (currentAction === 'YeniGeldi') {
+                    newTotal = currentTotal + quantity;
+                    newWorking = newTotal - currentFaulty;
+                } else if (currentAction === 'Bozuldu') {
+                    newFaulty = currentFaulty + quantity;
+                    newWorking = currentTotal - newFaulty;
+                } else if (currentAction === 'CikisYap') {
+                    newTotal = currentTotal - quantity;
+                    newWorking = newTotal - currentFaulty;
+                }
+
+                // HEMEN tablodaki değerleri güncelle (başarı mesajından önce)
+                row.find('.total-quantity').text(newTotal);
+                row.find('.faulty-quantity').text(newFaulty);
+                row.find('.working-quantity').text(newWorking);
+
+                // Butonların max değerlerini hemen güncelle
+                row.find('.action-btn[data-action="Bozuldu"]').attr('data-max', newWorking);
+                row.find('.action-btn[data-action="CikisYap"]').attr('data-max', newWorking);
+
+                // Buton durumlarını hemen güncelle
+                if (newWorking <= 0) {
+                    row.find('.action-btn[data-action="Bozuldu"]').prop('disabled', true);
+                    row.find('.action-btn[data-action="CikisYap"]').prop('disabled', true);
+                } else {
+                    row.find('.action-btn[data-action="Bozuldu"]').prop('disabled', false);
+                    row.find('.action-btn[data-action="CikisYap"]').prop('disabled', false);
+                }
+
+                // Satırı hemen highlight et
+                row.addClass('table-success');
+
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: data,
+                    success: function (response) {
+                        closeModal();
+                        confirmBtn.prop('disabled', false).html(originalBtnText);
+
+                        if (response.success) {
+                            // Başarı mesajı göster
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Başarılı!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false,
+                                timerProgressBar: true
+                            });
+
+                            // Sunucudan gelen değerlerle tekrar güncelle (güvenlik için)
+                            row.find('.total-quantity').text(response.newTotal);
+                            row.find('.faulty-quantity').text(response.newFaulty);
+                            row.find('.working-quantity').text(response.newTotal - response.newFaulty);
+
+                            // Highlight'ı kaldır
+                            setTimeout(function() {
+                                row.removeClass('table-success');
+                            }, 2000);
+
+                        } else {
+                            // Hata durumunda eski değerleri geri yükle
+                            row.find('.total-quantity').text(currentTotal);
+                            row.find('.faulty-quantity').text(currentFaulty);
+                            row.find('.working-quantity').text(currentWorking);
+
+                            row.find('.action-btn[data-action="Bozuldu"]').attr('data-max', currentWorking);
+                            row.find('.action-btn[data-action="CikisYap"]').attr('data-max', currentWorking);
+
+                            row.removeClass('table-success');
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata!',
+                                text: response.message || 'İşlem başarısız oldu.',
+                                confirmButtonText: 'Tamam'
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        closeModal();
+                        confirmBtn.prop('disabled', false).html(originalBtnText);
+
+                        // Hata durumunda eski değerleri geri yükle
+                        row.find('.total-quantity').text(currentTotal);
+                        row.find('.faulty-quantity').text(currentFaulty);
+                        row.find('.working-quantity').text(currentWorking);
+
+                        row.find('.action-btn[data-action="Bozuldu"]').attr('data-max', currentWorking);
+                        row.find('.action-btn[data-action="CikisYap"]').attr('data-max', currentWorking);
+
+                        row.removeClass('table-success');
+
+                        var errorMessage = 'İşlem sırasında bir hata oluştu.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Sunucu Hatası!',
+                            text: errorMessage,
+                            confirmButtonText: 'Tamam'
+                        });
+                    }
+                });
+            });
+
+            // Sayı inputu için sadece rakam girişi
+            $('#modalQuantity').on('keypress', function(e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    return false;
+                }
+            });
+
+            // Sayı inputu için negatif değer kontrolü
+            $('#modalQuantity').on('input', function() {
+                var value = parseInt($(this).val());
+                if (value < 1) {
+                    $(this).val(1);
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,79 @@
+﻿@model IEnumerable<DepoStok.Models.Material>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3 align-items-center">
+        <div class="col-sm-6">
+            <h2 class="m-0"><i class="fas fa-edit text-warning"></i> Malzeme Güncelle</h2>
+        </div>
+        <div class="col-sm-6">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary float-right">
+                <i class="fas fa-arrow-left"></i> Anasayfa'ya Geri Dön
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-warning card-outline">
+        <div class="card-header">
+            <h3 class="card-title">Güncellenecek Malzemeyi Seçin</h3>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="form-group">
+                    <label for="materialSelect"><strong>Malzeme Adı</strong></label>
+                    <select id="materialSelect" class="form-control">
+                        <option></option> @foreach (var item in Model)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Arama yapmak için kutucuğa tıklayıp yazmaya başlayın.</small>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">Güncellenecek herhangi bir malzeme bulunamadı.</div>
+            }
+        </div>
+        @if (Model.Any())
+        {
+            <div class="card-footer">
+                <button type="button" id="editButton" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Seçili Malzemeyi Düzenle
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+ 
+
+            // Düzenle butonuna tıklama olayını dinle
+            $('#editButton').on('click', function() {
+                var selectedId = $('#materialSelect').val();
+
+                // Kullanıcının bir malzeme seçip seçmediğini kontrol et
+                if (selectedId) {
+                    // Seçiliyse, Duzenle action'ına ID ile birlikte yönlendir
+                    var url = '@Url.Action("Duzenle", "Malzeme")/' + selectedId;
+                    window.location.href = url;
+                } else {
+                    // Seçim yapılmamışsa, kullanıcıyı uyar
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Uyarı',
+                        text: 'Lütfen düzenlemek için bir malzeme seçin!',
+                        confirmButtonColor: '#ffc107'
+                    });
+                }
+            });
+        });
+    </script>
+}

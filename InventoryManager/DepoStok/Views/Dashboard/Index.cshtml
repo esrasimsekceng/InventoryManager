@@ -1,0 +1,163 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+<div class="row">
+    <div class="col-lg-4 col-md-6 col-12">
+        <div class="small-box bg-success">
+            <div class="inner"><h3>@ViewBag.TotalQuantity</h3><p>Toplam Stok Adedi</p></div>
+            <div class="icon"><i class="fas fa-warehouse"></i></div>
+            <a href="/Malzeme" class="small-box-footer">Detay <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 col-12">
+        <div class="small-box bg-primary">
+            <div class="inner"><h3>@ViewBag.WorkingQuantity</h3><p>Çalışır Malzeme</p></div>
+            <div class="icon"><i class="fas fa-check-circle"></i></div>
+            <a href="/Malzeme/CalisirMalzemeler" class="small-box-footer">Detay <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 col-12">
+        <div class="small-box bg-danger">
+            <div class="inner"><h3>@ViewBag.FaultyQuantity</h3><p>Bozuk Malzeme Adedi</p></div>
+            <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <a href="/Malzeme/BozukMalzemeler" class="small-box-footer">Detay <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4 g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-bolt"></i> Hızlı İşlemler</h3></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-2"><a href="/Malzeme/Yeni" class="btn btn-primary btn-block"><i class="fas fa-plus"></i><br />Yeni Malzeme</a></div>
+                    <div class="col-6 mb-2"><a href="/Malzeme" class="btn btn-info btn-block"><i class="fas fa-list"></i><br />Malzeme Listesi</a></div>
+                    <div class="col-6 mb-2"><a href="/Malzeme/TopluSil" class="btn btn-danger btn-block"><i class="fas fa-trash-alt"></i><br />Malzeme Sil</a></div>
+                    <div class="col-6 mb-2"><a href="/Malzeme/GuncelleSec" class="btn btn-warning btn-block"><i class="fas fa-edit"></i><br />Malzeme Güncelle</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-history mr-2"></i> Son Giriş Yapan Personel</h3>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.LastLogins != null && ((List<LoginLog>)ViewBag.LastLogins).Any())
+                {
+                    var loginList = (List<LoginLog>)ViewBag.LastLogins;
+                    foreach (var log in loginList)
+                    {
+                        var userName = log.User?.UserName ?? "Bilinmiyor";
+                        var userNameShort = userName.Contains("@") ? userName.Split('@')[0] : userName;
+                        var userInitial = !string.IsNullOrEmpty(userNameShort) ? userNameShort.Substring(0, 2).ToUpper() : "?";
+
+                        <div class="d-flex align-items-center @(log != loginList.Last() ? "mb-4" : "")">
+                            <div class="mr-3">
+                                <span class="img-circle bg-info d-flex justify-content-center align-items-center"
+                                      style="width: 45px; height: 45px; font-size: 1.4rem; color: white;">
+                                    @userInitial
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="font-weight-bold">@userNameShort</div>
+                                <small class="text-muted">@log.LoginDate.ToString("dd MMMM yyyy, HH:mm")</small>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center text-muted mt-3">
+                        <i class="fas fa-info-circle fa-2x"></i>
+                        <p class="mt-2">Henüz bir giriş kaydı bulunmuyor.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+<div class="row mt-4 g-4">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning"><h3 class="card-title text-dark"><i class="fas fa-chart-pie"></i> Bugünkü İşlem Dağılımı</h3></div>
+            <div class="card-body"><canvas id="logChart" style="min-height: 250px; height: 300px; max-height: 300px; max-width: 100%;"></canvas></div>
+            <div class="card-footer text-center bg-light">
+                <h6 class="m-0 font-weight-bold text-secondary">
+                    @DateTime.Today.ToString("dd MMMM yyyy") tarihinde toplam
+                    <strong>@ViewBag.TotalTodaysTransactions</strong>
+                    işlem yapıldı.
+                </h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-info"><h3 class="card-title text-white"><i class="fas fa-chart-bar"></i> Stok Durumu</h3></div>
+            <div class="card-body"><canvas id="stokChart" style="min-height: 250px; height: 300px; max-height: 300px; max-width: 100%;"></canvas></div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(function () {
+            // Pasta Grafik - Bugünkü İşlem Dağılımı
+            const logCtx = document.getElementById('logChart').getContext('2d');
+            const addedCount = @(ViewBag.AddedCount ?? 0);
+            const repairedCount = @(ViewBag.RepairedCount ?? 0);
+            const faultyCount = @(ViewBag.FaultyCount ?? 0);
+            const deletedCount = @(ViewBag.DeletedCount ?? 0);
+            const updatedCount = @(ViewBag.UpdatedCount ?? 0);
+            const chartData = [], chartLabels = [], chartColors = [];
+            if (addedCount > 0) { chartData.push(addedCount); chartLabels.push('Eklenen'); chartColors.push('#28a745'); }
+            if (repairedCount > 0) { chartData.push(repairedCount); chartLabels.push('Onarılan'); chartColors.push('#ffc107'); }
+            if (faultyCount > 0) { chartData.push(faultyCount); chartLabels.push('Bozulan'); chartColors.push('#dc3545'); }
+            if (deletedCount > 0) { chartData.push(deletedCount); chartLabels.push('Silinen'); chartColors.push('#6c757d'); }
+            if (updatedCount > 0) { chartData.push(updatedCount); chartLabels.push('Güncellenen'); chartColors.push('#17a2b8'); }
+            if (chartData.length === 0) { chartData.push(1); chartLabels.push('Bugün işlem yapılmadı'); chartColors.push('#e9ecef'); }
+            new Chart(logCtx, {
+                type: 'doughnut',
+                data: { labels: chartLabels, datasets: [{ data: chartData, backgroundColor: chartColors, borderColor: '#fff', borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Çubuk Grafik Scripti
+            const stokCtx = document.getElementById('stokChart').getContext('2d');
+            const stokChart = new Chart(stokCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Toplam Stok', 'Çalışır', 'Bozuk'],
+                    datasets: [{
+                        label: 'Adet',
+                        data: [@(ViewBag.TotalQuantity ?? 0), @(ViewBag.WorkingQuantity ?? 0), @(ViewBag.FaultyQuantity ?? 0)],
+                        backgroundColor: ['#007bff', '#28a745', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

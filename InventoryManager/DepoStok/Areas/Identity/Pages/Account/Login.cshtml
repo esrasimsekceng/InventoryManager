@@ -1,0 +1,62 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "~/Views/Shared/_LoginLayout.cshtml"; // Yeni layout'umuzu kullanıyoruz
+}
+
+<div class="login-box" style="width: 400px;">
+    <div class="login-logo text-center">
+        <img src="/images/harranlogo.png" alt="Logo" style="width: 120px; margin-bottom: 15px;" />
+        <h3>Stok Yönetim Sistemi</h3>
+    </div>
+
+    <div class="card">
+        <div class="card-body login-card-body">
+            <p class="login-box-msg">Lütfen devam etmek için giriş yapın</p>
+
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <div class="input-group mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="E-posta" />
+                    <div class="input-group-append">
+                        <div class="input-group-text"><span class="fas fa-envelope"></span></div>
+                    </div>
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+
+                <div class="input-group mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Şifre" />
+                    <div class="input-group-append">
+                        <div class="input-group-text"><span class="fas fa-lock"></span></div>
+                    </div>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+
+                <div class="row">
+                    <div class="col-7">
+                        <div class="icheck-primary">
+                            <input asp-for="Input.RememberMe" />
+                            <label asp-for="Input.RememberMe">Beni Hatırla</label>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+                    </div>
+                </div>
+            </form>
+
+            <p class="mb-1 mt-3">
+                <a asp-page="./ForgotPassword">Şifremi unuttum</a>
+            </p>
+            <p class="mb-0">
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-center">Yeni Personel Kaydı Yap</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

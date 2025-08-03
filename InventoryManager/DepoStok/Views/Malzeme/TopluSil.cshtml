@@ -1,0 +1,80 @@
+﻿@model IEnumerable<DepoStok.Models.Material>
+@{
+    ViewData["Title"] = "Malzeme Sil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<form asp-action="TopluSil" method="post" id="bulkDeleteForm">
+    <div class="card card-danger card-outline shadow-sm">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Silinecek Malzemeleri Seçin</h3></div>
+        <div class="card-body p-0">
+            <table class="table table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th style="width: 5%; padding-left: 1.25rem;"><input type="checkbox" id="selectAll" /></th>
+                        <th>Adı</th>
+                        <th class="text-center">Toplam Adet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="padding-left: 1.25rem;"><input type="checkbox" name="selectedIds" value="@item.Id" class="material-checkbox" /></td>
+                            <td>@item.Name</td>
+                            <td class="text-center">@item.TotalQuantity</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Seçilenleri Kalıcı Olarak Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal Et ve Geri Dön</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Hepsini seç checkbox'ı
+        document.getElementById("selectAll").addEventListener("change", function () {
+            document.querySelectorAll(".material-checkbox").forEach(cb => cb.checked = this.checked);
+        });
+
+        // Form gönderilme olayını yakala
+        document.getElementById('bulkDeleteForm').addEventListener('submit', function (event) {
+            // Varsayılan gönderme işlemini engelle
+            event.preventDefault();
+
+            var form = this;
+            var selectedCount = document.querySelectorAll('.material-checkbox:checked').length;
+
+            if (selectedCount === 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hata!',
+                    text: 'Lütfen silmek için en az bir malzeme seçin.'
+                });
+                return;
+            }
+
+            // Onay penceresi göster
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: `${selectedCount} adet malzeme kalıcı olarak silinecektir. Bu işlem geri alınamaz!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Evet, Sil!',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Kullanıcı onayladıysa formu gönder
+                    form.submit();
+                }
+            });
+        });
+    </script>
+}

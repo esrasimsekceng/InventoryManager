@@ -1,0 +1,38 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityUser
+@{
+    ViewData["Title"] = "Personel Silme Onayı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card card-danger card-outline">
+            <div class="card-header text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Onay Gerekiyor
+                </h3>
+            </div>
+            <div class="card-body text-center">
+
+                <h5 class="mt-3"><strong>@Model.UserName</strong> adlı kullanıcıyı kalıcı olarak silmek istediğinizden emin misiniz?</h5>
+
+                <p class="text-muted mt-3">
+                    Bu işlem geri alınamaz.
+                </p>
+
+            </div>
+            <div class="card-footer text-center">
+                <form asp-action="Sil" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger mr-2">
+                        <i class="fas fa-trash-alt mr-2"></i> Evet, Kalıcı Olarak Sil
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times mr-2"></i> İptal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

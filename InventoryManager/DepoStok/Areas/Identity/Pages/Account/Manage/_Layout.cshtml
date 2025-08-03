@@ -1,0 +1,21 @@
+﻿@{
+    // Bu layout, ana layout'umuzu kullanacak
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Hesabınızı Yönetin</h2>
+<p class="text-muted">Hesap ayarlarınızı değiştirin</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-3">
+        <partial name="_ManageNav" />
+    </div>
+    <div class="col-md-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

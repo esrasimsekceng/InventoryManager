@@ -1,0 +1,156 @@
+﻿@model IEnumerable<DepoStok.Models.MaterialLog>
+@{
+    Layout = null; // Bu sayfa ana layout'u KULLANMAYACAK
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Stok Hareket Raporu</title>
+    <style>
+        /* PDF'in stillerini buraya yazıyoruz */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            color: #333;
+        }
+
+        .container {
+            width: 95%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+        }
+
+            .header img {
+                max-height: 70px; /* Logo yüksekliği */
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                margin: 0;
+                font-size: 18pt;
+                font-weight: bold;
+            }
+
+            .header p {
+                margin: 5px 0 0 0;
+                color: #555;
+                font-size: 11pt;
+            }
+
+        .blue-line {
+            border-top: 2px solid #0d6efd; /* Daha canlı bir mavi tonu */
+            margin-bottom: 25px;
+        }
+
+        .title-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: .25rem;
+        }
+
+            .title-box h2 {
+                margin: 0;
+                font-size: 16pt;
+                font-weight: normal;
+            }
+
+        .report-info {
+            text-align: right;
+            margin-bottom: 10px;
+            font-size: 9pt;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            word-wrap: break-word;
+        }
+
+        thead {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="@($"{Context.Request.Scheme}://{Context.Request.Host}/images/harranlogo.png")" alt="Logo" />
+            <h1>Harran Üniversitesi</h1>
+            <p>Bilgi İşlem Daire Başkanlığı - Stok Yönetim Sistemi</p>
+        </div>
+
+        <div class="blue-line"></div>
+
+        <div class="title-box">
+            <h2>Stok Hareket Dökümü</h2>
+        </div>
+
+        <div class="report-info">
+            <strong>Rapor Tarihi:</strong> @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Malzeme Adı</th>
+                    <th>İşlem Türü</th>
+                    <th>Adet</th>
+                    <th>İşlem Tarihi</th>
+                    <th>İşlemi Yapan Personel</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td>@log.Material?.Name</td>
+                            <td>
+                                @{
+                                    string actionText = log.ActionType;
+                                    switch (log.ActionType)
+                                    {
+                                        case "NewArrival": case "Added": actionText = "Giriş"; break;
+                                        case "Dispatched": actionText = "Çıkış"; break;
+                                        case "Faulty": actionText = "Bozuk"; break;
+                                        case "Updated": actionText = "Güncellendi"; break;
+                                    }
+                                }
+                                @actionText
+                            </td>
+                            <td>@log.Adet</td>
+                            <td>@log.ActionDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@log.User?.UserName</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" style="text-align:center;">Rapora dahil edilecek kayıt bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+﻿@model IEnumerable<DepoStok.Models.Material>
+@{
+    ViewData["Title"] = "Bozuk Malzemeler";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3 class="h3 mb-4"><i class="fas fa-exclamation-triangle text-danger"></i> Bozuk Malzemesi Olanlar</h3>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Malzeme Adı</th>
+                        <th class="text-center">Toplam Adet</th>
+                        <th class="text-center">Bozuk Adet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td class="text-center">@item.TotalQuantity</td>
+                            <td class="text-center font-weight-bold text-danger">@item.FaultyQuantity</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

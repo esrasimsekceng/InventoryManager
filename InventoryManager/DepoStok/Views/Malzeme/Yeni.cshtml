@@ -1,0 +1,63 @@
+﻿@model DepoStok.Models.MaterialViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row mb-3 align-items-center">
+    <div class="col-sm-6">
+        <h2 class="m-0"><i class="fas fa-plus-circle text-primary"></i> Yeni Malzeme Ekle</h2>
+    </div>
+    <div class="col-sm-6">
+        <a asp-controller="Malzeme" asp-action="Index" class="btn btn-outline-secondary float-right">
+            <i class="fas fa-arrow-left"></i> Listeye Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Malzeme Bilgileri</h3>
+    </div>
+
+    <form asp-controller="Malzeme" asp-action="Yeni" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Name">Malzeme Adı</label>
+                <input asp-for="Name" class="form-control" placeholder="Malzeme adını giriniz...">
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label asp-for="TotalQuantity">Toplam Adet</label>
+                        <input asp-for="TotalQuantity" type="number" min="0" class="form-control" placeholder="Toplam adet...">
+                        <span asp-validation-for="TotalQuantity" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label asp-for="FaultyQuantity">Bozuk Adet</label>
+                        <input asp-for="FaultyQuantity" type="number" min="0" class="form-control" placeholder="Bozuk adet...">
+                        <span asp-validation-for="FaultyQuantity" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Kaydet
+            </button>
+            <a asp-controller="Malzeme" asp-action="Index" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

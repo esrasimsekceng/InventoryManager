@@ -1,0 +1,237 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - HRÜ Stok Yönetimi</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/select2-bootstrap4-theme.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css" />
+
+    <!-- Özel CSS -->
+    <style>
+        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+            background-color: #007bff !important;
+            color: #fff !important;
+            border-radius: 8px;
+            margin: 0 8px;
+        }
+
+        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link:hover {
+            background-color: rgba(255,255,255,.1);
+            border-radius: 8px;
+            margin: 0 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-header {
+            color: #6c757d !important;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 15px;
+        }
+
+        .nav-treeview > .nav-item > .nav-link.active {
+            background-color: rgba(0, 123, 255, 0.2) !important;
+            color: #007bff !important;
+            border-left: 3px solid #007bff;
+            margin-left: 12px !important;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .nav-treeview > .nav-item > .nav-link {
+            padding-left: 32px;
+        }
+
+        .brand-link {
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            transition: all 0.3s ease;
+        }
+
+            .brand-link:hover {
+                background-color: rgba(255,255,255,.05);
+            }
+
+        .user-panel {
+            border-bottom: 1px solid rgba(255,255,255,.1);
+        }
+
+            .user-panel .info a {
+                color: #c2c7d0;
+                font-weight: 500;
+            }
+
+        /* Ana sayfa butonunu özel stil */
+        .nav-item:first-of-type .nav-link {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white !important;
+            border-radius: 8px;
+            margin: 0 8px;
+            font-weight: 500;
+        }
+
+            .nav-item:first-of-type .nav-link:hover {
+                background: linear-gradient(45deg, #0056b3, #004085);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(0,123,255,0.3);
+            }
+    </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+            </ul>
+        </nav>
+
+        <aside class="main-sidebar sidebar-dark-primary elevation-4">
+            <a asp-controller="Dashboard" asp-action="Index" class="brand-link">
+                <img src="/images/harranlogo.png" alt="HRÜ Logo" class="brand-image img-circle elevation-3" style="opacity: .8; width: 33px; height: 33px;">
+                <span class="brand-text font-weight-light">HRÜ Stok Yönetim</span>
+            </a>
+
+            <div class="sidebar">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    var userEmail = UserManager.GetUserName(User);
+                    var userName = userEmail.Contains("@") ? userEmail.Split('@')[0] : userEmail;
+
+                    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                        <div class="image">
+                            <span class="img-circle elevation-2 bg-primary d-flex justify-content-center align-items-center" style="width: 34px; height: 34px; font-size: 1.1rem; color: white;">
+                                @userName.Substring(0, 2).ToUpper()
+                            </span>
+                        </div>
+                        <div class="info">
+                            <a href="#" class="d-block">@userName</a>
+                        </div>
+                    </div>
+                }
+
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                        @{
+                            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+                            var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+                            var currentHareketTuru = Context.Request.Query["seciliHareketTuru"].ToString();
+                        }
+                        <li class="nav-header"><i class="fas fa-home fa-sm"></i> ANA NAVİGASYON</li>
+                        <li class="nav-item">
+                            <a asp-controller="Dashboard" asp-action="Index" class="nav-link @(currentController == "Dashboard" ? "active" : "")">
+                                <i class="nav-icon fas fa-tachometer-alt"></i><p>Ana Sayfa</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Malzeme" asp-action="Index" class="nav-link @(currentController == "Malzeme" ? "active" : "")">
+                                <i class="nav-icon fas fa-boxes"></i><p>Malzeme Listesi</p>
+                            </a>
+                        </li>
+                        <li class="nav-item @(currentController == "Rapor" ? "menu-open" : "")">
+                            <a href="#" class="nav-link @(currentController == "Rapor" ? "active" : "")">
+                                <i class="nav-icon fas fa-chart-line"></i><p>Raporlar <i class="right fas fa-angle-left"></i></p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a asp-controller="Rapor" asp-action="Index" class="nav-link @(currentController == "Rapor" && string.IsNullOrEmpty(currentHareketTuru) ? "active" : "")">
+                                        <i class="far fa-circle nav-icon"></i><p>Genel Stok Raporu</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Rapor" asp-action="Index" asp-route-seciliHareketTuru="Giriş" class="nav-link @(currentController == "Rapor" && currentHareketTuru == "Giriş" ? "active" : "")">
+                                        <i class="fas fa-arrow-up nav-icon text-success"></i><p>Malzeme Giriş Raporu</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a asp-controller="Rapor" asp-action="Index" asp-route-seciliHareketTuru="Çıkış" class="nav-link @(currentController == "Rapor" && currentHareketTuru == "Çıkış" ? "active" : "")">
+                                        <i class="fas fa-arrow-down nav-icon text-danger"></i><p>Malzeme Çıkış Raporu</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-header"><i class="fas fa-cogs fa-sm"></i> YÖNETİM</li>
+                        <li class="nav-item">
+                            <a asp-controller="Personel" asp-action="Index" class="nav-link @(currentController == "Personel" ? "active" : "")">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>Personel Yönetimi</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-header"><i class="fas fa-user fa-sm"></i> HESAP YÖNETİMİ</li>
+                        <li class="nav-item @(currentPage?.Contains("Manage") ?? false ? "menu-open" : "")">
+                            <a href="#" class="nav-link @(currentPage?.Contains("Manage") ?? false ? "active" : "")">
+                                <i class="nav-icon fas fa-user-cog"></i><p>Hesabım <i class="right fas fa-angle-left"></i></p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index">
+                                        <i class="fas fa-user-circle nav-icon"></i><p>Profilim</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a id="logoutLink" href="#" class="nav-link">
+                                        <i class="fas fa-sign-out-alt nav-icon text-danger"></i>
+                                        <p class="text-danger">Çıkış Yap</p>
+                                    </a>
+                                    <form id="logoutForm" class="d-none" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Dashboard", new { area = "" })"></form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="content-wrapper">
+            <section class="content pt-3">
+                <div class="container-fluid">@RenderBody()</div>
+            </section>
+        </div>
+
+        <footer class="main-footer text-center">
+            <strong>&copy; @DateTime.Now.Year HRÜ Üniversitesi</strong>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        $(document).ready(function() {
+            $('#logoutLink').on('click', function(e) {
+                e.preventDefault();
+                $('#logoutForm').submit();
+            });
+
+            // Sidebar animasyonları
+            $('.nav-link').hover(
+                function() {
+                    $(this).find('.nav-icon').addClass('animated pulse');
+                },
+                function() {
+                    $(this).find('.nav-icon').removeClass('animated pulse');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

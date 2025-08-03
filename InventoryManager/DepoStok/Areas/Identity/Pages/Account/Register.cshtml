@@ -1,0 +1,68 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+    // Tıpkı Login sayfası gibi, kenar menüsü olmayan temiz layout'u kullanıyoruz
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+
+<div class="login-box" style="width: 400px;">
+    <div class="login-logo text-center">
+        <img src="/images/harranlogo.png" alt="Logo" style="width: 120px; margin-bottom: 15px;" />
+        <h3>Stok Yönetim Sistemi</h3>
+    </div>
+
+    <div class="card">
+        <div class="card-body register-card-body">
+            <p class="login-box-msg">Yeni personel hesabı oluşturun</p>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <div class="input-group mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="E-posta" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-envelope"></span>
+                        </div>
+                    </div>
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+
+                <div class="input-group mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Şifre" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-lock"></span>
+                        </div>
+                    </div>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+
+                <div class="input-group mb-3">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Şifre Tekrar" />
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-lock"></span>
+                        </div>
+                    </div>
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+
+                <div class="row">
+                    <div class="col-12">
+                        <button id="registerSubmit" type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
+                    </div>
+                </div>
+            </form>
+
+            <p class="mt-3 mb-0 text-center">
+                <a asp-page="./Login" class="text-center">Zaten bir hesabım var</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

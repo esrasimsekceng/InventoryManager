@@ -1,0 +1,97 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|c:\\users\\esra \u015F\u0130m\u015Fek\\desktop\\algo\\depostoky\u00F6netimibitti\\depostok\\depostok.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|solutionrelative:depostok\\depostok.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|c:\\users\\esra \u015F\u0130m\u015Fek\\desktop\\algo\\depostoky\u00F6netimibitti\\depostok\\views\\malzeme\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|solutionrelative:depostok\\views\\malzeme\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|c:\\users\\esra \u015F\u0130m\u015Fek\\desktop\\algo\\depostoky\u00F6netimibitti\\depostok\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{FF702A7E-941E-4F29-9B43-6F05CABA9875}|DepoStok\\DepoStok.csproj|solutionrelative:depostok\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 7,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:132:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:133:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "DepoStok.csproj",
+              "DocumentMoniker": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\DepoStok.csproj",
+              "RelativeDocumentMoniker": "DepoStok\\DepoStok.csproj",
+              "ToolTip": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\DepoStok.csproj",
+              "RelativeToolTip": "DepoStok\\DepoStok.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-08-03T20:10:34.519Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "DepoStok\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "DepoStok\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAOwAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-08-03T20:00:29.425Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\Views\\Malzeme\\Index.cshtml",
+              "RelativeDocumentMoniker": "DepoStok\\Views\\Malzeme\\Index.cshtml",
+              "ToolTip": "C:\\Users\\ESRA \u015E\u0130M\u015EEK\\Desktop\\algo\\DepoStokY\u00F6netimiBitti\\DepoStok\\Views\\Malzeme\\Index.cshtml",
+              "RelativeToolTip": "DepoStok\\Views\\Malzeme\\Index.cshtml",
+              "ViewState": "AgIAABMAAAAAAAAAAAAAABUAAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-08-03T19:35:24.132Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
